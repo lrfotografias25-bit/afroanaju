@@ -336,7 +336,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #A8482A;outline-offset
   $('lgForm').addEventListener('submit', function (e) {
     e.preventDefault();
     if (!sb) { $('lgErr').textContent = 'A agenda ainda não foi configurada.'; return; }
-    var u = $('lgUser').value.trim().toLowerCase(), p = $('lgPass').value;
+    var u = $('lgUser').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ''), p = $('lgPass').value;
     if (!u || !p) { $('lgErr').textContent = 'Preencha usuário e senha.'; return; }
     var email = u.indexOf('@') > 0 ? u : u + DOMINIO;
     $('lgBtn').textContent = 'Entrando…'; $('lgErr').textContent = '';
