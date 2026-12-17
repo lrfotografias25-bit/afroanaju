@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Aprovar feedback — Anajú Afro</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF4EC;color:#2A1710;font-family:'DM Sans',system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px 20px 48px}
+h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:38px;line-height:1.05;margin:16px 0 8px}
+p{line-height:1.6}
+label{display:block;font-size:14px;font-weight:700;margin:16px 0 6px}
+textarea,input,select{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:#2A1710;background:#fff;border:1.5px solid #8E7663;border-radius:12px;padding:12px 14px}
+textarea:focus,input:focus,select:focus{outline:2px solid #A8482A;outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 24px;border-radius:999px;border:0;font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none}
+.pri{background:#A8482A;color:#FFF8F0}.sec{background:transparent;color:#2A1710;border:1.5px solid #2A1710}
+.card{background:#fff;border-radius:20px;padding:20px;margin-top:20px}
+.err{color:#A8482A;font-weight:700;font-size:14px;min-height:20px;margin:12px 0 0}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+</style>
+</head>
+<body>
+<main>
+<img src="logo-cafe.png" alt="Anajú" style="height:40px;width:auto;display:block">
+<h1>Aprovar feedback</h1>
+<p style="margin:0;color:#5A4034">No WhatsApp, segure o dedo na mensagem do feedback, toque em <strong>Copiar</strong> e cole aqui.</p>
+
+<label for="msg">Mensagem do WhatsApp</label>
+<textarea id="msg" rows="7" placeholder="Novo feedback pelo site da Anajú…"></textarea>
+<div class="row" style="margin-top:12px">
+<button type="button" class="btn sec" id="colar">Colar</button>
+<button type="button" class="btn sec" id="ler">Ler mensagem</button>
+</div>
+<p class="err" id="err" role="alert"></p>
+
+<form class="card" id="prev" hidden>
+<p style="margin:0;font-size:14px;color:#5A4034">Confira e corrija se precisar. É assim que vai aparecer no site.</p>
+<div class="row">
+<div><label for="nome">Nome</label><input id="nome" maxlength="40"></div>
+<div><label for="nota">Nota</label><select id="nota"><option value="5">★★★★★ 5</option><option value="4">★★★★☆ 4</option><option value="3">★★★☆☆ 3</option><option value="2">★★☆☆☆ 2</option><option value="1">★☆☆☆☆ 1</option></select></div>
+</div>
+<label for="tranca">Trança</label><input id="tranca" maxlength="40">
+<label for="texto">Depoimento</label><textarea id="texto" rows="5" maxlength="400"></textarea>
+<p id="aviso" class="err" style="color:#7E321C"></p>
+<button type="submit" class="btn pri" style="width:100%;margin-top:8px">Aprovar e publicar</button>
+<p style="margin:12px 0 0;font-size:13px;color:#6B5245">Abre o GitHub com tudo preenchido. Toque em <strong>Create</strong> para publicar. Para tirar do site depois, feche o item no GitHub (Close issue).</p>
+</form>
+</main>
+<script>
+(function () {
+  var REPO = 'lrfotografias25-bit/afroanaju';
+  function $(id) { return document.getElementById(id); }
+  function campo(t, nomeCampo) {
+    var m = t.match(new RegExp('^\\s*' + nomeCampo + '\\s*:\\s*(.+)$', 'mi'));
+    return m ? m[1].trim() : '';
+  }
+  function ler() {
+    var t = $('msg').value.replace(/\r/g, '').replace(/[*_~]/g, '');
+    $('err').textContent = '';
+    var nome = campo(t, 'Nome'), tranca = campo(t, 'Tran[çc]a'), notaL = campo(t, 'Nota');
+    var n = (notaL.match(/(\d)\s*\/\s*5/) || [])[1] || (notaL.match(/★/g) || []).length || 5;
+    var linhas = t.split('\n'), k = -1;
+    for (var i = 0; i < linhas.length; i++) if (/^\s*Nota\s*:/i.test(linhas[i])) { k = i; break; }
+    var corpo = [];
+    if (k >= 0) for (var j = k + 1; j < linhas.length; j++) {
+      if (/^\s*\((N[ãa]o autorizou|Autorizou|A cliente)/i.test(linhas[j])) break;
+      corpo.push(linhas[j]);
+    }
+    var texto = corpo.join('\n').trim();
+    if (!nome || !texto) { $('err').textContent = 'Não reconheci a mensagem. Copie a mensagem inteira do feedback e cole de novo.'; $('prev').hidden = true; return; }
+    $('nome').value = nome; $('tranca').value = tranca; $('nota').value = String(Math.max(1, Math.min(5, +n))); $('texto').value = texto;
+    $('aviso').textContent = /N[ãa]o autorizou/i.test(t) ? 'Atenção: esta cliente NÃO autorizou publicar no site.' : '';
+    $('prev').hidden = false; $('prev').scrollIntoView({ behavior: 'smooth' });
+  }
+  $('ler').onclick = ler;
+  $('colar').onclick = function () {
+    if (!navigator.clipboard || !navigator.clipboard.readText) { $('err').textContent = 'Seu navegador não deixou colar pelo botão. Toque na caixa e use Colar.'; return; }
+    navigator.clipboard.readText().then(function (t) { $('msg').value = t; ler(); })
+      .catch(function () { $('err').textContent = 'Seu navegador não deixou colar pelo botão. Toque na caixa e use Colar.'; });
+  };
+  $('msg').addEventListener('paste', function () { setTimeout(ler, 50); });
+  $('prev').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nome = $('nome').value.trim(), texto = $('texto').value.trim();
+    if (!nome || !texto) { $('aviso').textContent = 'Preencha nome e depoimento.'; return; }
+    var corpo = 'nome: ' + nome + '\ntranca: ' + $('tranca').value.trim() + '\nnota: ' + $('nota').value + '\n---\n' + texto;
+    location.href = 'https://github.com/' + REPO + '/issues/new?title=' + encodeURIComponent('Feedback: ' + nome) + '&body=' + encodeURIComponent(corpo);
+  });
+})();
+</script>
+</body>
+</html>

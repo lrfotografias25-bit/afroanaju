@@ -441,14 +441,8 @@ Agendar</a>
     if (!nota) { $('fbErr').textContent = 'Escolha uma nota de 1 a 5 estrelas.'; return; }
     if (msg.length < 5) { $('fbErr').textContent = 'Escreva seu feedback.'; $('fbMsg').focus(); return; }
     var tranca = $('fbTranca').value, ok = $('fbOk').checked;
-    var txt = 'Novo feedback pelo site da Anajú\n\nNome: ' + nome + '\nTrança: ' + tranca + '\nNota: ' + stars(nota) + ' (' + nota + '/5)\n\n' + msg + '\n\n';
-    if (ok) {
-      var corpo = 'nome: ' + nome + '\ntranca: ' + tranca + '\nnota: ' + nota + '\n---\n' + msg;
-      var link = 'https://github.com/' + REPO + '/issues/new?title=' + encodeURIComponent('Feedback: ' + nome) + '&body=' + encodeURIComponent(corpo);
-      txt += 'Para APROVAR e publicar no site, toque no link e depois em "Create":\n' + link + '\n\nPara recusar, é só ignorar esta mensagem.';
-    } else {
-      txt += '(A cliente não autorizou publicar no site.)';
-    }
+    var txt = 'Novo feedback pelo site da Anajú\n\nNome: ' + nome + '\nTrança: ' + tranca + '\nNota: ' + stars(nota) + ' (' + nota + '/5)\n\n' + msg + '\n\n' +
+      (ok ? '(Autorizou publicar no site.)' : '(Não autorizou publicar no site.)');
     window.open(WA_FB + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
     $('fbErr').style.color = '#2E6B3A'; $('fbErr').textContent = 'Obrigada! Agora é só tocar em enviar no WhatsApp.';
     setTimeout(function () { $('fbErr').style.color = '#A8482A'; }, 6000);
